@@ -1,0 +1,11 @@
+[project]
+name = "issues-cli"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["requests>=2.32", "click>=8.1"]
+
+[project.scripts]
+issues = "github.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]

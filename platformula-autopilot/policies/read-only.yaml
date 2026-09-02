@@ -1,0 +1,8 @@
+name: read-only
+mode: ADVISORY
+mutate_target: false
+allow_builder: false
+allow_verifier: false
+allow_compile_out: true
+fail_closed: true
+description: Analyzer only. Never mutate the target tree.

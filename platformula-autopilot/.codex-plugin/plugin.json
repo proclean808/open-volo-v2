@@ -1,0 +1,29 @@
+{
+  "name": "platformula-autopilot",
+  "version": "0.1.0",
+  "format": "codex-plugin",
+  "schema": "codex-plugin/v1",
+  "policy": "fail-closed",
+  "host_modes": [
+    "FULL",
+    "BOUNDED",
+    "ADVISORY",
+    "UNSUPPORTED"
+  ],
+  "unknown": "UNAVAILABLE",
+  "skills": [
+    "repo-analyzer",
+    "capability-compiler",
+    "bounded-builder",
+    "independent-verifier",
+    "donor-assimilator",
+    "release-preflight"
+  ],
+  "stages": {
+    "analyzer": "enabled",
+    "compiler": "enabled",
+    "builder": "LOCKED",
+    "verifier": "LOCKED",
+    "lattice": "LOCKED"
+  }
+}

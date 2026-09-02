@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EvidenceReceipt",
+  "type": "object",
+  "required": [
+    "run_id",
+    "result",
+    "target_mutations",
+    "verdict"
+  ],
+  "properties": {
+    "result": {
+      "enum": [
+        "PASS",
+        "REJECT"
+      ]
+    },
+    "target_mutations": {
+      "const": 0
+    }
+  }
+}

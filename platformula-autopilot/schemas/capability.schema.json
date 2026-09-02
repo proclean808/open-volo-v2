@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Capability",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "source",
+    "kind",
+    "approval",
+    "observed"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "READ",
+        "WRITE",
+        "EXECUTE",
+        "NETWORK",
+        "AUTH",
+        "FINANCIAL",
+        "DEVICE",
+        "DESTRUCTIVE",
+        "PRIVILEGED",
+        "UNKNOWN"
+      ]
+    },
+    "approval": {
+      "enum": [
+        "SAFE",
+        "APPROVAL_REQUIRED",
+        "BLOCKED",
+        "UNKNOWN"
+      ]
+    },
+    "observed": {
+      "const": true
+    }
+  }
+}

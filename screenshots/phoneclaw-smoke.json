@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/phoneclaw",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "OpenVolo",
+      "hasCanvas": false,
+      "bodyTextLen": 997,
+      "bodyTextHash": "ebd651360f7509d55308d52a0fa544792beec70ebea6a1fcd4318051e4483884",
+      "bodyTextPrefix": "OpenVolo PHONECLAW Command Architecture PhoneCLAW Journal T+00:0",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/phoneclaw-smoke.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "OpenVolo",
+      "hasCanvas": false,
+      "bodyTextLen": 937,
+      "bodyTextHash": "5c305d5b6311f1b0a95669accf280b0fd2379dd759355ba16584a2980b31959b",
+      "bodyTextPrefix": "OpenVolo LAB POC PHONECLAW Module lab Programmatic control over ",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/phoneclaw-smoke-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/phoneclaw-smoke.json"
+}

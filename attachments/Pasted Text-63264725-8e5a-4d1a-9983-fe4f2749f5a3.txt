@@ -1,0 +1,127 @@
+Worked for 21s
+
+Understood. The prior architecture placement is rejected.
+
+Canonical product
+
+Plugin Autopilot is a repository compiler.
+
+Repository
+  → deterministic discovery
+  → Capability IR
+  → policy classification
+  → Skill compilation
+  → Codex plugin / MCP descriptors
+  → validation
+  → scanner-passable package
+
+The Capability IR is the source of truth. Every emitted Skill, MCP tool declaration, permission boundary and manifest reference derives from that IR.
+
+Current build scope
+
+Repository inspection.
+
+AST and configuration analysis.
+
+Capability extraction.
+
+UNKNOWN/fail-closed classification.
+
+Capability IR validation.
+
+Workflow-to-Skill compilation.
+
+Valid .codex-plugin/plugin.json generation.
+
+MCP metadata generation where supported.
+
+Package validation.
+
+Deterministic artifact hashing.
+
+Scanner execution and evidence report.
+
+
+Explicitly out of scope
+
+LibreChat integration.
+
+PhoneCLAW.
+
+Android execution.
+
+Termux.
+
+Tasker.
+
+Shizuku.
+
+ADB.
+
+BotCast Arena.
+
+Mobile applications.
+
+Custom chat interfaces.
+
+
+These may consume emitted artifacts later. They are not components of Autopilot.
+
+LibreChat disposition
+
+Retain only these conclusions:
+
+LibreChat provides a configurable agent interface.
+
+Its execution and retrieval services require separate infrastructure or credentials.
+
+It can consume an emitted MCP server.
+
+It does not consume or validate Codex plugin packaging.
+
+It is not the compiler, policy authority or package target.
+
+Do not fork LibreChat for this build.
+
+
+Product invariant
+
+Autopilot owns compilation.
+Codex owns plugin loading.
+MCP clients consume optional emitted MCP contracts.
+No downstream host becomes architectural authority.
+
+Acceptance gate
+
+The build is complete only when one command can take a supported repository and produce:
+
+dist/<plugin-name>/
+├── .codex-plugin/
+│   └── plugin.json
+├── skills/
+├── mcp/
+├── capability-ir.json
+├── validation-report.json
+├── evidence/
+└── checksums.sha256
+
+Required evidence:
+
+Capability schema passes.
+
+Unsupported operations remain UNKNOWN or BLOCKED.
+
+No invented capabilities.
+
+Every capability retains source-file and symbol provenance.
+
+Generated Skills reference valid operations.
+
+Manifest contains only supported packaging fields.
+
+Package scanner passes.
+
+Repeated compilation produces identical hashes from identical input.
+
+
+The next implementation unit remains autopilot/analyze/repository.py: repository discovery and Capability IR generation.

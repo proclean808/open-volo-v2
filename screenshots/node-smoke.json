@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/nodes/ov-d44a",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "OpenVolo",
+      "hasCanvas": false,
+      "bodyTextLen": 1096,
+      "bodyTextHash": "be72012e104fb5c865e02838cd316f3025b405658b1455b093bfcaecb9ca72de",
+      "bodyTextPrefix": "OpenVolo PHONECLAW Command Architecture PhoneCLAW Journal T+00:0",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/node-smoke.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "OpenVolo",
+      "hasCanvas": false,
+      "bodyTextLen": 1036,
+      "bodyTextHash": "dfe4bf1df119e21364bd37789140930e0da7bacf3093117f52c36e561d52abb6",
+      "bodyTextPrefix": "OpenVolo LAB POC Nothing Phone (2) ONLINE ov-d44a · Pong · Andro",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/node-smoke-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/node-smoke.json"
+}

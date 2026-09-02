@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "platformula-autopilot": {
+      "command": "python",
+      "args": [
+        "-m",
+        "autopilot",
+        "status"
+      ]
+    }
+  }
+}

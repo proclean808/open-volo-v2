@@ -1,0 +1,8 @@
+name: default
+mode: BOUNDED
+mutate_target: false
+allow_builder: false
+allow_verifier: false
+allow_compile_out: true
+fail_closed: true
+description: Default fail-closed. Builder locked until Analyzer gate passes.

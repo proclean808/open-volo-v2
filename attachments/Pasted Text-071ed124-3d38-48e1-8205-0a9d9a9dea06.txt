@@ -1,0 +1,183 @@
+https://github.com/hashgraph-online/awesome-codex-plugins
+
+This is a large, active curated marketplace for installable **Codex and ChatGPT-compatible plugins**, skills, MCP integrations, and agent-workflow resources. For MuxiPlexer, it is especially useful as a discovery layer for proven patterns in multi-model routing, durable memory, approval gates, security hooks, and observability.[1]
+
+## What the repository is
+
+The repository, **`hashgraph-online/awesome-codex-plugins`**, collects official and community plugins for OpenAI Codex and ChatGPT-oriented workflows. It also publishes a Codex marketplace manifest under `.agents/plugins/marketplace.json` and mirrors installable plugin bundles under `plugins/`, allowing the repository itself to be used as a marketplace source.[1]
+
+It has substantial activity: GitHub shows 740 commits, 39 branches, and a latest documented update on August 31, 2026. Its submission policy requires the HOL AI Plugin Scanner, with a score of at least 80/130, no high or critical findings, and scanner execution in the contributor’s GitHub Actions workflow.[1]
+
+## Install it in Codex
+
+For the Codex CLI, add the repository—not a raw `marketplace.json` URL—as a marketplace source:
+
+```bash
+codex plugin marketplace add \
+  'https://github.com/hashgraph-online/awesome-codex-plugins.git' \
+  --ref 'main' \
+  --sparse '.agents/plugins' \
+  --sparse 'plugins'
+
+codex plugin list --source awesome-codex-plugins
+codex plugin install <plugin-name> --source awesome-codex-plugins
+```
+
+For the desktop app or IDE extension, open **Settings → Plugins → Add More**, then add:
+
+```text
+https://github.com/hashgraph-online/awesome-codex-plugins.git
+```
+
+The project explicitly cautions against using a raw GitHub file URL because Codex’s marketplace command expects a Git repository and will fail when given a raw file URL.[1]
+
+## Best matches for MuxiPlexer
+
+Your MuxiPlexer architecture aligns strongly with several plugin categories in this collection.
+
+| MuxiPlexer need | Strong candidates in the directory | Why it matters |
+|---|---|---|
+| Parallel model fan-out and selection | **Maestro**, **Claude Octopus**, **Superpipelines**, **Open Dynamic Workflows**, **Codex Agenteam** | These cover multi-LLM dispatch, specialist-agent roles, synthesis, and isolated pipeline stages. |
+| Deterministic workflow control | **AtomLane**, **Boss**, **Spec-Driven Development**, **Workflow Kit**, **Zagrosi Forge** | Useful references for explicit plans, dependency-aware scheduling, staged delivery, and verification gates. |
+| Safety gates and action approvals | **Kernel**, **ArmorCodex**, **AgentGuards**, **AxonFlow**, **HOTL Plugin**, **HOL Guard Plugin** | Closest conceptual parallels to your Logic Lattice: authorization, destructive-command blocking, secrets protection, approvals, receipts, and auditability. |
+| Persistent context and audit memory | **Honcho**, **Waggle**, **Unforgit**, **PMC**, **Context Guard**, **Tree Ring Memory** | Helpful for making MuxiPlexer retain project constraints, decisions, evidence, and recovery context across runs. |
+| Evidence-based code review | **River Review**, **RAG Reviewer**, **CodeTruss**, **Codebase Recon**, **Agency Continuity Audit** | Supports your “alternates routed to evidence ledger” idea with traceable review and verification artifacts. |
+| Cost, quota, and execution controls | **Maestro: Costguard**, **Codex Usage and Resets**, **Codex Usage Tracker**, **GCF Proxy**, **token-optimizer** | Good sources for routing policies that consider spend, token budget, provider limits, and model availability. |
+| Android or device workflow direction | The collection includes workflow and local MCP patterns, though the listed page does not surface a direct Shizuku-specific Codex plugin | Treat Shizuku as a separate local-device connector behind your generic Action Connector interface rather than as a core requirement. |
+
+The closest conceptual combination for a MuxiPlexer MVP is likely:
+
+1. **Maestro** or **Claude Octopus** for multi-provider model fan-out and synthesis.
+2. **Kernel**, **ArmorCodex**, or **AxonFlow** for hard authorization gates.
+3. **Honcho**, **Waggle**, or **PMC** for durable project memory.
+4. **Langfuse Observability** for tracing and debugging model/tool runs.
+5. **Agent Guard**, **Secret Guard**, and the repository’s mandatory scanner approach for supply-chain and secret-safety checks.[1]
+
+## Practical integration approach
+
+Do not make MuxiPlexer depend directly on arbitrary third-party plugins at runtime. Instead, use this repository as a **pattern library and optional plugin catalog**.
+
+### 1. Create a MuxiPlexer plugin adapter
+
+Define a narrow interface that treats every plugin as an untrusted, versioned capability:
+
+```ts
+export type PluginCapability = {
+  pluginId: string;
+  version: string;
+  source: "official" | "community" | "internal";
+  trustScore?: number;
+  permissions: Array<
+    "read:repo" |
+    "write:repo" |
+    "run:command" |
+    "network" |
+    "read:secrets" |
+    "device:local" |
+    "financial:trade"
+  >;
+  riskTier: "read_only" | "write_gated" | "high_risk";
+};
+
+export type PluginExecutionRequest = {
+  runId: string;
+  capability: PluginCapability;
+  operation: string;
+  input: Record<string, unknown>;
+  idempotencyKey: string;
+  approvalId?: string;
+};
+
+export type PluginExecutionReceipt = {
+  executionId: string;
+  status: "completed" | "blocked" | "failed";
+  startedAt: string;
+  completedAt?: string;
+  output?: Record<string, unknown>;
+  error?: {
+    code: string;
+    message: string;
+  };
+  evidenceRefs: string[];
+};
+```
+
+This makes plugins execution targets, not sources of authority. MuxiPlexer remains responsible for identity, permission, policy, approvals, logging, retries, and final response synthesis.
+
+### 2. Add a plugin intake gate
+
+Before allowing a marketplace plugin into your environment:
+
+- Pin the repository commit SHA and plugin version.
+- Inspect the plugin manifest and declared permissions.
+- Run the HOL Plugin Scanner locally and in CI.
+- Scan dependency lockfiles, scripts, and bundled MCP server code.
+- Deny secrets access by default.
+- Restrict filesystem access to a working directory.
+- Use sandboxed subprocesses or isolated containers for executable plugins.
+- Require human review for `network`, `write:repo`, `run:command`, `device:local`, and all financial permissions.
+- Persist a signed install record containing scanner output, reviewer identity, plugin hash, and policy decision.
+
+The marketplace’s own scanner requirements are useful as a baseline, but they should not replace independent supply-chain review for production use.[1]
+
+### 3. Map plugins into the MuxiPlexer pipeline
+
+```text
+User request
+  ↓
+MuxiPlexer planner
+  ↓
+Candidate agents / selected marketplace skills
+  ↓
+Evidence normalization
+  ↓
+Weighted deterministic selection
+  ↓
+Logic Lattice policy evaluation
+  ↓
+Human approval when side effects exist
+  ↓
+Sandboxed plugin / MCP execution
+  ↓
+Receipt, trace, and final synthesis
+```
+
+For your existing React console, the plugin registry could power a new **Capabilities** tab showing:
+
+- Plugin name and version.
+- Origin: official, community, or internal.
+- Scanner score and date checked.
+- Permissions requested and permissions granted.
+- Current health status.
+- Last execution outcome.
+- Connector risk tier.
+- Whether the plugin can propose actions, execute actions, or only provide evidence.
+
+## Suggested first plugin bundle
+
+A focused initial bundle avoids turning the platform into an ungovernable plugin launcher:
+
+- **Maestro** or **Claude Octopus** for multi-model orchestration inspiration and potentially agent dispatch.
+- **Langfuse Observability** for traces, prompt/run visibility, and failures.
+- **Kernel** or **ArmorCodex** as the reference point for irreversible-operation controls and signed/approved action pathways.
+- **Honcho**, **PMC**, or **Waggle** for persistent project memory.
+- **Context Guard** for preserving requirements and verification evidence through long sessions.
+- **Secret Guard** and **Agent Guard** for basic credential and data-exfiltration defenses.
+- **CodeTruss** or **River Review** for evidence-backed review before code modifications or deployment actions.[1]
+
+## What to avoid initially
+
+Avoid enabling these categories in an unattended mode:
+
+- Plugins that run arbitrary shell commands.
+- Plugins that can edit repositories or push commits.
+- Plugins with broad OAuth scopes.
+- Browser automation that can navigate authenticated environments.
+- Anything with payment, deployment, administrative, device-control, or broker capabilities.
+- Plugins that store persistent memory remotely without clear retention, deletion, and access controls.
+- “Autonomous” workflows that can create external side effects without a binding approval envelope.
+
+For MuxiPlexer, the core differentiation should be that **model choice may be automated, but consequential action remains policy-bound and reviewable**. The marketplace can accelerate discovery and packaging, while your control plane supplies the part most plugin ecosystems lack: deterministic routing, least-privilege execution, durable evidence, and a single accountable decision path.
+
+Citations:
+[1] Awesome Codex & ChatGPT Plugins https://github.com/hashgraph-online/awesome-codex-plugins

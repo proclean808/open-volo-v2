@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/autopilot",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "OpenVolo",
+      "hasCanvas": false,
+      "bodyTextLen": 2123,
+      "bodyTextHash": "f6ab27b4a30e743238c190e9a0ba1a3f6ac7e7556c0bf65baf67054ec1055cf5",
+      "bodyTextPrefix": "OpenVolo PHONECLAW Command Architecture PhoneCLAW Autopilot Jour",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/autopilot-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "OpenVolo",
+      "hasCanvas": false,
+      "bodyTextLen": 2053,
+      "bodyTextHash": "aab210794906f7d84a094aa4e18a0d75ef07e03f6468ba57da61fc62b2bc7a26",
+      "bodyTextPrefix": "OpenVolo LAB POC PLATFORMULA.ONE Autopilot Repository-to-agent c",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/autopilot-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/autopilot-preview.json"
+}

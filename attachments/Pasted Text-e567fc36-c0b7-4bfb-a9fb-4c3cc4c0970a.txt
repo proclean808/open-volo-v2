@@ -1,0 +1,1771 @@
+The reference you were reaching for is the Mamdouh Abo Ammar OpenAI/Codex plugin/autopilot pattern. His current packages use .codex-plugin/plugin.json, self-contained OpenAI skills, capability negotiation, deterministic validation, bounded execution, and fail-closed degradation. 
+
+I would not clone his product literally. I would rebuild the pattern as a general-purpose repository-to-agent compiler and execution framework for our stack.
+
+PlatFormula.ONE Autopilot
+
+Working package name: platformula-autopilot
+
+Function: ingest any repository, discover its real capabilities, compile those capabilities into portable agent contracts, execute through bounded workspace tools, independently verify the result, and emit evidence-backed plugin/MCP/Skill packages.
+
+Repository / Product / Donor
+            │
+            ▼
+     AUTOPILOT ANALYZER
+            │
+     Capability Graph
+            │
+    ┌───────┼────────┐
+    ▼       ▼        ▼
+  SKILLS    MCP    CODEX PLUGIN
+    │       │        │
+    └───────┴────────┘
+            │
+            ▼
+       α BUILDER
+            │
+     Candidate Artifact
+            │
+            ▼
+       β VERIFIER
+            │
+   Logic Lattice Gate
+            │
+       PASS / REJECT
+            │
+            ▼
+   Signed Evidence Bundle
+
+Repository layout
+
+platformula-autopilot/
+│
+├── .codex-plugin/
+│   └── plugin.json
+│
+├── .mcp.json
+├── AGENTS.md
+├── pyproject.toml
+├── README.md
+├── LICENSE
+│
+├── autopilot/
+│   ├── __init__.py
+│   │
+│   ├── analyze/
+│   │   ├── repository.py
+│   │   ├── ast_python.py
+│   │   ├── ast_typescript.py
+│   │   ├── commands.py
+│   │   ├── routes.py
+│   │   ├── schemas.py
+│   │   ├── workflows.py
+│   │   └── dependencies.py
+│   │
+│   ├── ir/
+│   │   ├── capability.py
+│   │   ├── action.py
+│   │   ├── resource.py
+│   │   ├── policy.py
+│   │   └── evidence.py
+│   │
+│   ├── compile/
+│   │   ├── codex_plugin.py
+│   │   ├── skills.py
+│   │   ├── mcp.py
+│   │   ├── openapi.py
+│   │   ├── agents_md.py
+│   │   └── manifests.py
+│   │
+│   ├── runtime/
+│   │   ├── builder.py
+│   │   ├── verifier.py
+│   │   ├── sandbox.py
+│   │   ├── workspace.py
+│   │   ├── subprocess_policy.py
+│   │   └── receipts.py
+│   │
+│   ├── lattice/
+│   │   ├── authorize.py
+│   │   ├── capabilities.py
+│   │   ├── preconditions.py
+│   │   ├── approvals.py
+│   │   ├── idempotency.py
+│   │   └── evidence_gate.py
+│   │
+│   ├── validate/
+│   │   ├── static.py
+│   │   ├── schemas.py
+│   │   ├── compile.py
+│   │   ├── smoke.py
+│   │   ├── behavioral.py
+│   │   └── package.py
+│   │
+│   ├── package/
+│   │   ├── deterministic_zip.py
+│   │   ├── manifest.py
+│   │   ├── hash_tree.py
+│   │   └── provenance.py
+│   │
+│   └── cli.py
+│
+├── skills/
+│   ├── repo-analyzer/
+│   │   └── SKILL.md
+│   ├── capability-compiler/
+│   │   └── SKILL.md
+│   ├── bounded-builder/
+│   │   └── SKILL.md
+│   ├── independent-verifier/
+│   │   └── SKILL.md
+│   ├── donor-assimilator/
+│   │   └── SKILL.md
+│   └── release-preflight/
+│       └── SKILL.md
+│
+├── schemas/
+│   ├── capability.schema.json
+│   ├── evidence.schema.json
+│   ├── receipt.schema.json
+│   ├── plugin.schema.json
+│   └── package.schema.json
+│
+├── policies/
+│   ├── default.yaml
+│   ├── read-only.yaml
+│   ├── build.yaml
+│   ├── verify.yaml
+│   └── release.yaml
+│
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── fixtures/
+│   └── golden/
+│
+└── tools/
+    ├── analyze_repo.py
+    ├── compile_capabilities.py
+    ├── validate_package.py
+    └── deterministic_pack.py
+
+The critical architectural departure from the donor pattern is the IR — Intermediate Representation.
+
+We do not compile directly from arbitrary source code to a SKILL.md.
+
+We first normalize the repository.
+
+Capability IR
+
+Every discovered operation becomes something like:
+
+{
+  "id": "github.issue.create",
+  "name": "Create GitHub issue",
+  "source": {
+    "file": "src/github/issues.py",
+    "symbol": "create_issue"
+  },
+  "inputs": {
+    "repository": "string",
+    "title": "string",
+    "body": "string"
+  },
+  "outputs": {
+    "issue_number": "integer",
+    "url": "string"
+  },
+  "side_effect": true,
+  "risk": "write",
+  "approval": "required",
+  "reversible": true,
+  "evidence_required": [
+    "TOOL_RESULT",
+    "API_RESPONSE"
+  ]
+}
+
+That canonical capability graph becomes the single source of truth.
+
+From it we generate every adapter.
+
+CAPABILITY IR
+                         │
+          ┌──────────────┼──────────────┐
+          ▼              ▼              ▼
+    Codex/OpenAI        MCP             Skill
+      Plugin            Tools           Contract
+          │              │              │
+          └──────────────┼──────────────┘
+                         ▼
+                       APIs
+
+That eliminates maintaining four divergent implementations.
+
+
+---
+
+1. Analyzer
+
+The donor-style analyze_repo.py becomes a real multi-language repository inspector.
+
+python -m autopilot analyze ./target-repo
+
+It collects:
+
+files and language distribution;
+
+Python functions/classes/CLI commands;
+
+TypeScript/JavaScript exports;
+
+REST routes;
+
+OpenAPI documents;
+
+package scripts;
+
+Docker entrypoints;
+
+shell commands;
+
+database interfaces;
+
+environment-variable requirements;
+
+test commands;
+
+external APIs;
+
+filesystem writes;
+
+subprocess execution;
+
+authentication boundaries;
+
+destructive operations.
+
+
+Machine output:
+
+python -m autopilot analyze ./target --json > capability-map.json
+
+The analyzer is read-only.
+
+It does not patch anything.
+
+
+---
+
+2. Capability classification
+
+Discovery alone is insufficient.
+
+Every discovered action gets classified:
+
+READ
+WRITE
+EXECUTE
+NETWORK
+AUTH
+FINANCIAL
+DEVICE
+DESTRUCTIVE
+PRIVILEGED
+UNKNOWN
+
+And:
+
+SAFE
+APPROVAL_REQUIRED
+BLOCKED
+UNKNOWN
+
+UNKNOWN fails closed.
+
+This directly borrows the useful principle in Mamdouh's current OpenAI execution architecture: capabilities are considered available only when actually observed in the active host; unknown capability does not magically become available. 
+
+
+---
+
+3. Compiler
+
+Command:
+
+python -m autopilot compile ./target
+
+Outputs:
+
+dist/
+├── .codex-plugin/
+│   └── plugin.json
+│
+├── skills/
+│   ├── repository-navigation/
+│   │   └── SKILL.md
+│   ├── build/
+│   │   └── SKILL.md
+│   └── verify/
+│       └── SKILL.md
+│
+├── mcp/
+│   ├── server.json
+│   └── tools.json
+│
+├── openapi/
+│   └── tools.openapi.json
+│
+├── capability-map.json
+├── policy-map.json
+└── MANIFEST.json
+
+We retain .codex-plugin/plugin.json; that is part of the current OpenAI/Codex package structure demonstrated by current plugin repositories. 
+
+
+---
+
+4. Atomic Skills
+
+No 40,000-token mega-prompt.
+
+Capabilities are compiled into small operating contracts.
+
+Example:
+
+---
+name: repository-build
+description: Build the current repository using observed local commands.
+---
+
+# Repository Build
+
+## Preconditions
+
+- Repository has been analyzed.
+- Build capability exists in capability-map.json.
+- Command is allowlisted.
+- Dependencies are available.
+
+## Procedure
+
+1. Read current repository state.
+2. Determine the observed build command.
+3. Execute only the observed command.
+4. Capture stdout.
+5. Capture stderr.
+6. Capture exit code.
+7. Record produced artifacts.
+
+## Success
+
+Build command exits 0 and expected artifacts exist.
+
+## Prohibited
+
+- Do not invent commands.
+- Do not install undeclared software.
+- Do not suppress failed tests.
+- Do not report success without execution evidence.
+
+That is far stronger than relying on model behavior.
+
+
+---
+
+5. α Builder
+
+Alpha owns construction.
+
+α / BUILDER
+
+CAN:
+read
+search
+grep
+analyze
+create candidate files
+patch candidate files
+compile
+run bounded build commands
+
+CANNOT:
+approve itself
+declare verification success
+modify acceptance policy
+delete evidence
+merge
+publish
+deploy without authorization
+
+Alpha operates in:
+
+/workspaces/run-<uuid>/alpha/
+
+Never directly on the canonical working tree unless policy explicitly permits it.
+
+
+---
+
+6. β Verifier
+
+Beta does not inherit Alpha's conversational state.
+
+It receives:
+
+INPUT
+├── original tree hash
+├── candidate tree
+├── requested objective
+├── capability contract
+├── acceptance contract
+└── test policy
+
+Not Alpha's justification.
+
+Then:
+
+β / VERIFIER
+
+static validation
+     ↓
+schema validation
+     ↓
+dependency inspection
+     ↓
+compile
+     ↓
+unit tests
+     ↓
+integration tests
+     ↓
+smoke test
+     ↓
+behavioral assertions
+     ↓
+artifact inspection
+
+This is the stenographer/auditor role you were describing, but implemented as a systems boundary rather than a persona.
+
+
+---
+
+7. Logic Lattice merge gate
+
+Neither model gets merge authority.
+
+Model proposes
+     ↓
+Builder materializes
+     ↓
+Verifier tests
+     ↓
+Logic Lattice authorizes
+     ↓
+Executor commits
+     ↓
+Evidence ledger proves
+
+The gate evaluates:
+
+identity
+delegation
+capability
+policy
+risk
+freshness
+preconditions
+approval
+idempotency
+conflict
+reversibility
+execution binding
+evidence completeness
+postconditions
+
+Then:
+
+{
+  "decision": "ACCEPT",
+  "candidate_sha256": "...",
+  "tests": {
+    "passed": 87,
+    "failed": 0
+  },
+  "evidence_complete": true
+}
+
+No acceptance record, no state mutation.
+
+
+---
+
+8. Deterministic packaging
+
+Only after verification:
+
+platformula-autopilot package dist/
+
+The package engine normalizes:
+
+file order;
+
+timestamps;
+
+permissions;
+
+path separators;
+
+JSON serialization;
+
+ZIP metadata.
+
+
+Then computes:
+
+SHA256SUMS
+MANIFEST.json
+PROVENANCE.json
+
+That creates reproducible build identity.
+
+Important distinction:
+
+TESTS PROVE BEHAVIOR.
+
+HASHES PROVE IDENTITY.
+
+A digest never substitutes for testing.
+
+
+---
+
+9. Evidence bundle
+
+Every successful execution produces:
+
+evidence/<run-id>/
+├── request.json
+├── capability-map.json
+├── policy-decision.json
+├── builder.patch
+├── build.stdout
+├── build.stderr
+├── test-results.json
+├── smoke-results.json
+├── verifier.json
+├── artifact-manifest.json
+├── SHA256SUMS
+└── receipt.json
+
+And the receipt contains:
+
+{
+  "run_id": "01...",
+  "result": "PASS",
+  "baseline_sha256": "...",
+  "candidate_sha256": "...",
+  "artifact_sha256": "...",
+  "validator_exit_code": 0,
+  "evidence_complete": true
+}
+
+That maps directly into the evidence-ledger architecture.
+
+
+---
+
+10. Host capability negotiation
+
+This part from Mamdouh's system is worth retaining almost exactly as a principle.
+
+His package currently differentiates between full-autopilot, tool-rich-sequential, and safe-skill-only, depending on what the active host actually exposes. 
+
+Ours becomes:
+
+FULL
+    subagents
+    writable workspace
+    shell execution
+    tests
+    external tools
+    verifier isolation
+
+BOUNDED
+    writable workspace
+    shell execution
+    no independent agents
+
+ADVISORY
+    read/reason only
+
+UNSUPPORTED
+    requested operation cannot be verified
+
+And:
+
+if capability_not_observed:
+    capability = UNAVAILABLE
+
+Never:
+
+if docs_say_it_should_exist:
+    capability = AVAILABLE
+
+
+---
+
+11. Donor assimilation mode
+
+This is where our implementation becomes broader than his.
+
+platformula-autopilot assimilate \
+    https://github.com/vendor/project
+
+Pipeline:
+
+Clone donor
+   ↓
+License inspection
+   ↓
+Repository analysis
+   ↓
+Capability extraction
+   ↓
+Security inspection
+   ↓
+Dependency graph
+   ↓
+Useful-module scoring
+   ↓
+Vendor / Wrap / Reject
+   ↓
+Compile contracts
+   ↓
+β verification
+   ↓
+Evidence receipt
+
+Result:
+
+ASSIMILATE
+WRAP
+REFERENCE
+REJECT
+
+Not simply “repository exists → integrate it.”
+
+
+---
+
+12. Multi-model execution
+
+The runtime should not care whether α and β are OpenAI, Claude, Gemini, Grok, Qwen, or local.
+
+ORCHESTRATOR
+                         │
+               Capability / Policy IR
+                         │
+             ┌───────────┴───────────┐
+             ▼                       ▼
+          α BUILDER               β VERIFIER
+             │                       │
+        GPT / Claude            Gemini / Qwen
+        Grok / local            GPT / local
+             │                       │
+             └───────────┬───────────┘
+                         ▼
+                    LOGIC LATTICE
+
+Provider-neutral.
+
+Model-neutral.
+
+Host-neutral.
+
+
+---
+
+13. Local-first requirement
+
+Core operation requires:
+
+Python 3
+Git
+local filesystem
+
+Optional:
+
+Docker
+Node
+MCP
+Ollama
+ADB/Termux
+cloud APIs
+GitHub
+
+Core analysis, compilation, policy evaluation, packaging, hashing, and validation require no SaaS subscription.
+
+That is where your original zero-SaaS thesis survives intact.
+
+
+---
+
+14. Phone deployment
+
+Then it becomes useful to the Android control-plane work rather than remaining another desktop developer utility.
+
+S26 / α
+Builder + orchestrator
+        │
+        │ candidate + evidence
+        ▼
+S25 / β
+Independent verification
+        │
+        ▼
+Logic Lattice
+        │
+        ▼
+MuxPlane / PhoneCLAW
+
+Termux can host:
+
+autopilot analyze
+autopilot compile
+autopilot verify
+autopilot package
+
+The Android automation layers remain external execution adapters:
+
+Autopilot
+   ↓
+Logic Lattice
+   ↓
+MuxPlane
+   ├── Termux
+   ├── Automate
+   ├── Tasker
+   ├── Shizuku
+   └── Accessibility
+
+That means the same compiler can eventually digest a repository and generate device-action capabilities alongside conventional developer tools.
+
+
+---
+
+15. CLI
+
+The finished UX should be this simple:
+
+# Inspect
+autopilot analyze ./repo
+
+# Show discovered capabilities
+autopilot capabilities ./repo
+
+# Generate contracts
+autopilot compile ./repo
+
+# Execute bounded change
+autopilot build \
+  ./repo \
+  --task "Add health endpoint"
+
+# Independent verification
+autopilot verify ./repo
+
+# Complete guarded workflow
+autopilot run \
+  ./repo \
+  --task "Add health endpoint"
+
+# Reproducible package
+autopilot package ./repo
+
+# Donor ingestion
+autopilot assimilate <git-url>
+
+And one command for the entire transaction:
+
+autopilot run ./repo \
+  --task "Implement requested change" \
+  --builder alpha \
+  --verifier beta \
+  --policy fail-closed \
+  --evidence ./evidence
+
+Return:
+
+BASELINE       PASS
+ANALYSIS       PASS
+CAPABILITIES   37
+BUILD          PASS
+STATIC         PASS
+TESTS          87/87
+SMOKE          PASS
+BEHAVIOR       PASS
+EVIDENCE       COMPLETE
+PACKAGE        PASS
+
+SHA256:
+c7e34...
+
+VERDICT:
+SHIP
+
+That is the rebuild.
+
+Mamdouh's pattern becomes the donor. platformula-autopilot becomes the generalized implementation: repo analyzer + capability compiler + multi-host skill/plugin/MCP emitter + α/β execution engine + Logic Lattice authorization + deterministic evidence/release pipeline.
+
+It is not another ChatGPT plugin.
+
+It is the plugin factory and verification control plane that manufactures plugins, Skills, MCP tools and bounded agent runtimes from existing software. Locked.
+
+The correct next operation is repository initialization followed by a read-only baseline analysis. Do not run the α Builder yet. The first acceptance gate is proving that the analyzer can inspect a real repository and emit a valid Capability IR without mutating the target.
+
+Run this from the Termux working directory:
+
+set -euo pipefail
+
+ROOT="$HOME/platformula-autopilot"
+
+mkdir -p "$ROOT"/{
+autopilot/{analyze,ir,compile,drivechain,builder,verifier,lattice,package},
+skills/{repo-analyzer,capability-compiler,bounded-builder,independent-verifier,donor-assimilator,release-preflight},
+schemas,
+policies,
+tests/{unit,integration,fixtures,golden},
+tools,
+.codex-plugin
+}
+
+touch \
+"$ROOT/autopilot/__init__.py" \
+"$ROOT/autopilot/cli.py" \
+"$ROOT/autopilot/analyze/"{repository.py,ast_python.py,ast_typescript.py,commands.py,routes.py,schemas.py,workflows.py,dependencies.py} \
+"$ROOT/autopilot/ir/"{capability.py,action.py,resource.py,policy.py,evidence.py} \
+"$ROOT/autopilot/compile/"{codex_plugin.py,mcp.py,skills.py,openapi.py,agents_md.py,manifests.py} \
+"$ROOT/autopilot/drivechain/"{orchestrator.py,scheduler.py,execution_graph.py,context_projection.py,state_transition.py,receipts.py} \
+"$ROOT/autopilot/builder/"{workspace.py,patch.py,executor.py} \
+"$ROOT/autopilot/verifier/"{sandbox.py,static.py,compile.py,smoke.py,behavioral.py} \
+"$ROOT/autopilot/lattice/"{authorize.py,capabilities.py,preconditions.py,approvals.py,idempotency.py,evidence_gate.py} \
+"$ROOT/autopilot/package/"{deterministic_zip.py,manifest.py,hash_tree.py,provenance.py} \
+"$ROOT/schemas/"{capability.schema.json,evidence.schema.json,receipt.schema.json,mcp_tools.schema.json,package.schema.json} \
+"$ROOT/policies/"{default.yaml,read-only.yaml,build.yaml,verify.yaml,release.yaml} \
+"$ROOT/tools/"{analyze_repo.py,compile_capabilities.py,validate_package.py,deterministic_pack.py} \
+"$ROOT/skills/repo-analyzer/SKILL.md" \
+"$ROOT/skills/capability-compiler/SKILL.md" \
+"$ROOT/skills/bounded-builder/SKILL.md" \
+"$ROOT/skills/independent-verifier/SKILL.md" \
+"$ROOT/skills/donor-assimilator/SKILL.md" \
+"$ROOT/skills/release-preflight/SKILL.md" \
+"$ROOT/.codex-plugin/plugin.json" \
+"$ROOT/.mcp.json" \
+"$ROOT/AGENTS.md" \
+"$ROOT/pyproject.toml" \
+"$ROOT/README.md"
+
+cd "$ROOT"
+
+find . -type f | sort
+
+That performs only scaffolding initialization. It does not pretend the components are implemented.
+
+The next implementation sequence is fixed:
+
+1. Capability schema
+2. Repository analyzer
+3. Python AST analyzer
+4. JavaScript and TypeScript analyzer
+5. Command and workflow discovery
+6. Capability classification
+7. Capability IR serialization
+8. Read-only policy enforcement
+9. Analyzer CLI
+10. Golden-fixture tests
+
+Only after those ten components pass do we enable:
+
+Multi-Target Capability Compiler
+        ↓
+DriveChain™
+        ↓
+α Builder
+        ↓
+β Verifier
+        ↓
+Logic Lattice
+        ↓
+Evidence Ledger
+
+The first real invocation should therefore be:
+
+cd ~/platformula-autopilot
+
+python -m autopilot analyze \
+  /absolute/path/to/target-repository \
+  --policy read-only \
+  --json \
+  > capability-map.json
+
+Then validate that zero target files changed:
+
+cd /absolute/path/to/target-repository
+
+git status --porcelain
+
+Expected result:
+
+<no output>
+
+And validate the generated Capability IR:
+
+python -m json.tool \
+  ~/platformula-autopilot/capability-map.json \
+  >/dev/null
+
+echo "Capability IR JSON: PASS"
+
+The initial acceptance report should look like:
+
+PLATFORMULA.ONE AUTOPILOT
+
+SCAFFOLDING        PASS
+TARGET DISCOVERY   PASS
+READ-ONLY POLICY   PASS
+REPOSITORY SCAN    PASS
+CAPABILITY IR      PASS
+JSON VALIDATION    PASS
+TARGET MUTATIONS   0
+
+VERDICT
+BASELINE ESTABLISHED
+
+One architectural correction to the pasted initialization command: python -m autopilot analyze cannot legitimately be run immediately after creating empty files. The analyzer must first exist and have tests. Otherwise we would be manufacturing a successful-looking command against nonexistent implementation.
+
+So the actual deployment boundary is:
+
+Initialize tree → implement Analyzer MVP → test Analyzer → analyze first donor repository → freeze Capability IR v0.1 → proceed to compiler.
+
+I cannot execute those commands on the S26 Termux environment from this conversation because there is no device-shell connector exposed here. I can generate and validate the complete platformula-autopilot implementation as a repository artifact here, but I will not claim it has been deployed to the handset until there is an execution path and receipt from that device.The reference you were reaching for is the Mamdouh Abo Ammar OpenAI/Codex plugin/autopilot pattern. His current packages use .codex-plugin/plugin.json, self-contained OpenAI skills, capability negotiation, deterministic validation, bounded execution, and fail-closed degradation. 
+
+I would not clone his product literally. I would rebuild the pattern as a general-purpose repository-to-agent compiler and execution framework for our stack.
+
+PlatFormula.ONE Autopilot
+
+Working package name: platformula-autopilot
+
+Function: ingest any repository, discover its real capabilities, compile those capabilities into portable agent contracts, execute through bounded workspace tools, independently verify the result, and emit evidence-backed plugin/MCP/Skill packages.
+
+Repository / Product / Donor
+            │
+            ▼
+     AUTOPILOT ANALYZER
+            │
+     Capability Graph
+            │
+    ┌───────┼────────┐
+    ▼       ▼        ▼
+  SKILLS    MCP    CODEX PLUGIN
+    │       │        │
+    └───────┴────────┘
+            │
+            ▼
+       α BUILDER
+            │
+     Candidate Artifact
+            │
+            ▼
+       β VERIFIER
+            │
+   Logic Lattice Gate
+            │
+       PASS / REJECT
+            │
+            ▼
+   Signed Evidence Bundle
+
+Repository layout
+
+platformula-autopilot/
+│
+├── .codex-plugin/
+│   └── plugin.json
+│
+├── .mcp.json
+├── AGENTS.md
+├── pyproject.toml
+├── README.md
+├── LICENSE
+│
+├── autopilot/
+│   ├── __init__.py
+│   │
+│   ├── analyze/
+│   │   ├── repository.py
+│   │   ├── ast_python.py
+│   │   ├── ast_typescript.py
+│   │   ├── commands.py
+│   │   ├── routes.py
+│   │   ├── schemas.py
+│   │   ├── workflows.py
+│   │   └── dependencies.py
+│   │
+│   ├── ir/
+│   │   ├── capability.py
+│   │   ├── action.py
+│   │   ├── resource.py
+│   │   ├── policy.py
+│   │   └── evidence.py
+│   │
+│   ├── compile/
+│   │   ├── codex_plugin.py
+│   │   ├── skills.py
+│   │   ├── mcp.py
+│   │   ├── openapi.py
+│   │   ├── agents_md.py
+│   │   └── manifests.py
+│   │
+│   ├── runtime/
+│   │   ├── builder.py
+│   │   ├── verifier.py
+│   │   ├── sandbox.py
+│   │   ├── workspace.py
+│   │   ├── subprocess_policy.py
+│   │   └── receipts.py
+│   │
+│   ├── lattice/
+│   │   ├── authorize.py
+│   │   ├── capabilities.py
+│   │   ├── preconditions.py
+│   │   ├── approvals.py
+│   │   ├── idempotency.py
+│   │   └── evidence_gate.py
+│   │
+│   ├── validate/
+│   │   ├── static.py
+│   │   ├── schemas.py
+│   │   ├── compile.py
+│   │   ├── smoke.py
+│   │   ├── behavioral.py
+│   │   └── package.py
+│   │
+│   ├── package/
+│   │   ├── deterministic_zip.py
+│   │   ├── manifest.py
+│   │   ├── hash_tree.py
+│   │   └── provenance.py
+│   │
+│   └── cli.py
+│
+├── skills/
+│   ├── repo-analyzer/
+│   │   └── SKILL.md
+│   ├── capability-compiler/
+│   │   └── SKILL.md
+│   ├── bounded-builder/
+│   │   └── SKILL.md
+│   ├── independent-verifier/
+│   │   └── SKILL.md
+│   ├── donor-assimilator/
+│   │   └── SKILL.md
+│   └── release-preflight/
+│       └── SKILL.md
+│
+├── schemas/
+│   ├── capability.schema.json
+│   ├── evidence.schema.json
+│   ├── receipt.schema.json
+│   ├── plugin.schema.json
+│   └── package.schema.json
+│
+├── policies/
+│   ├── default.yaml
+│   ├── read-only.yaml
+│   ├── build.yaml
+│   ├── verify.yaml
+│   └── release.yaml
+│
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── fixtures/
+│   └── golden/
+│
+└── tools/
+    ├── analyze_repo.py
+    ├── compile_capabilities.py
+    ├── validate_package.py
+    └── deterministic_pack.py
+
+The critical architectural departure from the donor pattern is the IR — Intermediate Representation.
+
+We do not compile directly from arbitrary source code to a SKILL.md.
+
+We first normalize the repository.
+
+Capability IR
+
+Every discovered operation becomes something like:
+
+{
+  "id": "github.issue.create",
+  "name": "Create GitHub issue",
+  "source": {
+    "file": "src/github/issues.py",
+    "symbol": "create_issue"
+  },
+  "inputs": {
+    "repository": "string",
+    "title": "string",
+    "body": "string"
+  },
+  "outputs": {
+    "issue_number": "integer",
+    "url": "string"
+  },
+  "side_effect": true,
+  "risk": "write",
+  "approval": "required",
+  "reversible": true,
+  "evidence_required": [
+    "TOOL_RESULT",
+    "API_RESPONSE"
+  ]
+}
+
+That canonical capability graph becomes the single source of truth.
+
+From it we generate every adapter.
+
+CAPABILITY IR
+                         │
+          ┌──────────────┼──────────────┐
+          ▼              ▼              ▼
+    Codex/OpenAI        MCP             Skill
+      Plugin            Tools           Contract
+          │              │              │
+          └──────────────┼──────────────┘
+                         ▼
+                       APIs
+
+That eliminates maintaining four divergent implementations.
+
+
+---
+
+1. Analyzer
+
+The donor-style analyze_repo.py becomes a real multi-language repository inspector.
+
+python -m autopilot analyze ./target-repo
+
+It collects:
+
+files and language distribution;
+
+Python functions/classes/CLI commands;
+
+TypeScript/JavaScript exports;
+
+REST routes;
+
+OpenAPI documents;
+
+package scripts;
+
+Docker entrypoints;
+
+shell commands;
+
+database interfaces;
+
+environment-variable requirements;
+
+test commands;
+
+external APIs;
+
+filesystem writes;
+
+subprocess execution;
+
+authentication boundaries;
+
+destructive operations.
+
+
+Machine output:
+
+python -m autopilot analyze ./target --json > capability-map.json
+
+The analyzer is read-only.
+
+It does not patch anything.
+
+
+---
+
+2. Capability classification
+
+Discovery alone is insufficient.
+
+Every discovered action gets classified:
+
+READ
+WRITE
+EXECUTE
+NETWORK
+AUTH
+FINANCIAL
+DEVICE
+DESTRUCTIVE
+PRIVILEGED
+UNKNOWN
+
+And:
+
+SAFE
+APPROVAL_REQUIRED
+BLOCKED
+UNKNOWN
+
+UNKNOWN fails closed.
+
+This directly borrows the useful principle in Mamdouh's current OpenAI execution architecture: capabilities are considered available only when actually observed in the active host; unknown capability does not magically become available. 
+
+
+---
+
+3. Compiler
+
+Command:
+
+python -m autopilot compile ./target
+
+Outputs:
+
+dist/
+├── .codex-plugin/
+│   └── plugin.json
+│
+├── skills/
+│   ├── repository-navigation/
+│   │   └── SKILL.md
+│   ├── build/
+│   │   └── SKILL.md
+│   └── verify/
+│       └── SKILL.md
+│
+├── mcp/
+│   ├── server.json
+│   └── tools.json
+│
+├── openapi/
+│   └── tools.openapi.json
+│
+├── capability-map.json
+├── policy-map.json
+└── MANIFEST.json
+
+We retain .codex-plugin/plugin.json; that is part of the current OpenAI/Codex package structure demonstrated by current plugin repositories. 
+
+
+---
+
+4. Atomic Skills
+
+No 40,000-token mega-prompt.
+
+Capabilities are compiled into small operating contracts.
+
+Example:
+
+---
+name: repository-build
+description: Build the current repository using observed local commands.
+---
+
+# Repository Build
+
+## Preconditions
+
+- Repository has been analyzed.
+- Build capability exists in capability-map.json.
+- Command is allowlisted.
+- Dependencies are available.
+
+## Procedure
+
+1. Read current repository state.
+2. Determine the observed build command.
+3. Execute only the observed command.
+4. Capture stdout.
+5. Capture stderr.
+6. Capture exit code.
+7. Record produced artifacts.
+
+## Success
+
+Build command exits 0 and expected artifacts exist.
+
+## Prohibited
+
+- Do not invent commands.
+- Do not install undeclared software.
+- Do not suppress failed tests.
+- Do not report success without execution evidence.
+
+That is far stronger than relying on model behavior.
+
+
+---
+
+5. α Builder
+
+Alpha owns construction.
+
+α / BUILDER
+
+CAN:
+read
+search
+grep
+analyze
+create candidate files
+patch candidate files
+compile
+run bounded build commands
+
+CANNOT:
+approve itself
+declare verification success
+modify acceptance policy
+delete evidence
+merge
+publish
+deploy without authorization
+
+Alpha operates in:
+
+/workspaces/run-<uuid>/alpha/
+
+Never directly on the canonical working tree unless policy explicitly permits it.
+
+
+---
+
+6. β Verifier
+
+Beta does not inherit Alpha's conversational state.
+
+It receives:
+
+INPUT
+├── original tree hash
+├── candidate tree
+├── requested objective
+├── capability contract
+├── acceptance contract
+└── test policy
+
+Not Alpha's justification.
+
+Then:
+
+β / VERIFIER
+
+static validation
+     ↓
+schema validation
+     ↓
+dependency inspection
+     ↓
+compile
+     ↓
+unit tests
+     ↓
+integration tests
+     ↓
+smoke test
+     ↓
+behavioral assertions
+     ↓
+artifact inspection
+
+This is the stenographer/auditor role you were describing, but implemented as a systems boundary rather than a persona.
+
+
+---
+
+7. Logic Lattice merge gate
+
+Neither model gets merge authority.
+
+Model proposes
+     ↓
+Builder materializes
+     ↓
+Verifier tests
+     ↓
+Logic Lattice authorizes
+     ↓
+Executor commits
+     ↓
+Evidence ledger proves
+
+The gate evaluates:
+
+identity
+delegation
+capability
+policy
+risk
+freshness
+preconditions
+approval
+idempotency
+conflict
+reversibility
+execution binding
+evidence completeness
+postconditions
+
+Then:
+
+{
+  "decision": "ACCEPT",
+  "candidate_sha256": "...",
+  "tests": {
+    "passed": 87,
+    "failed": 0
+  },
+  "evidence_complete": true
+}
+
+No acceptance record, no state mutation.
+
+
+---
+
+8. Deterministic packaging
+
+Only after verification:
+
+platformula-autopilot package dist/
+
+The package engine normalizes:
+
+file order;
+
+timestamps;
+
+permissions;
+
+path separators;
+
+JSON serialization;
+
+ZIP metadata.
+
+
+Then computes:
+
+SHA256SUMS
+MANIFEST.json
+PROVENANCE.json
+
+That creates reproducible build identity.
+
+Important distinction:
+
+TESTS PROVE BEHAVIOR.
+
+HASHES PROVE IDENTITY.
+
+A digest never substitutes for testing.
+
+
+---
+
+9. Evidence bundle
+
+Every successful execution produces:
+
+evidence/<run-id>/
+├── request.json
+├── capability-map.json
+├── policy-decision.json
+├── builder.patch
+├── build.stdout
+├── build.stderr
+├── test-results.json
+├── smoke-results.json
+├── verifier.json
+├── artifact-manifest.json
+├── SHA256SUMS
+└── receipt.json
+
+And the receipt contains:
+
+{
+  "run_id": "01...",
+  "result": "PASS",
+  "baseline_sha256": "...",
+  "candidate_sha256": "...",
+  "artifact_sha256": "...",
+  "validator_exit_code": 0,
+  "evidence_complete": true
+}
+
+That maps directly into the evidence-ledger architecture.
+
+
+---
+
+10. Host capability negotiation
+
+This part from Mamdouh's system is worth retaining almost exactly as a principle.
+
+His package currently differentiates between full-autopilot, tool-rich-sequential, and safe-skill-only, depending on what the active host actually exposes. 
+
+Ours becomes:
+
+FULL
+    subagents
+    writable workspace
+    shell execution
+    tests
+    external tools
+    verifier isolation
+
+BOUNDED
+    writable workspace
+    shell execution
+    no independent agents
+
+ADVISORY
+    read/reason only
+
+UNSUPPORTED
+    requested operation cannot be verified
+
+And:
+
+if capability_not_observed:
+    capability = UNAVAILABLE
+
+Never:
+
+if docs_say_it_should_exist:
+    capability = AVAILABLE
+
+
+---
+
+11. Donor assimilation mode
+
+This is where our implementation becomes broader than his.
+
+platformula-autopilot assimilate \
+    https://github.com/vendor/project
+
+Pipeline:
+
+Clone donor
+   ↓
+License inspection
+   ↓
+Repository analysis
+   ↓
+Capability extraction
+   ↓
+Security inspection
+   ↓
+Dependency graph
+   ↓
+Useful-module scoring
+   ↓
+Vendor / Wrap / Reject
+   ↓
+Compile contracts
+   ↓
+β verification
+   ↓
+Evidence receipt
+
+Result:
+
+ASSIMILATE
+WRAP
+REFERENCE
+REJECT
+
+Not simply “repository exists → integrate it.”
+
+
+---
+
+12. Multi-model execution
+
+The runtime should not care whether α and β are OpenAI, Claude, Gemini, Grok, Qwen, or local.
+
+ORCHESTRATOR
+                         │
+               Capability / Policy IR
+                         │
+             ┌───────────┴───────────┐
+             ▼                       ▼
+          α BUILDER               β VERIFIER
+             │                       │
+        GPT / Claude            Gemini / Qwen
+        Grok / local            GPT / local
+             │                       │
+             └───────────┬───────────┘
+                         ▼
+                    LOGIC LATTICE
+
+Provider-neutral.
+
+Model-neutral.
+
+Host-neutral.
+
+
+---
+
+13. Local-first requirement
+
+Core operation requires:
+
+Python 3
+Git
+local filesystem
+
+Optional:
+
+Docker
+Node
+MCP
+Ollama
+ADB/Termux
+cloud APIs
+GitHub
+
+Core analysis, compilation, policy evaluation, packaging, hashing, and validation require no SaaS subscription.
+
+That is where your original zero-SaaS thesis survives intact.
+
+
+---
+
+14. Phone deployment
+
+Then it becomes useful to the Android control-plane work rather than remaining another desktop developer utility.
+
+S26 / α
+Builder + orchestrator
+        │
+        │ candidate + evidence
+        ▼
+S25 / β
+Independent verification
+        │
+        ▼
+Logic Lattice
+        │
+        ▼
+MuxPlane / PhoneCLAW
+
+Termux can host:
+
+autopilot analyze
+autopilot compile
+autopilot verify
+autopilot package
+
+The Android automation layers remain external execution adapters:
+
+Autopilot
+   ↓
+Logic Lattice
+   ↓
+MuxPlane
+   ├── Termux
+   ├── Automate
+   ├── Tasker
+   ├── Shizuku
+   └── Accessibility
+
+That means the same compiler can eventually digest a repository and generate device-action capabilities alongside conventional developer tools.
+
+
+---
+
+15. CLI
+
+The finished UX should be this simple:
+
+# Inspect
+autopilot analyze ./repo
+
+# Show discovered capabilities
+autopilot capabilities ./repo
+
+# Generate contracts
+autopilot compile ./repo
+
+# Execute bounded change
+autopilot build \
+  ./repo \
+  --task "Add health endpoint"
+
+# Independent verification
+autopilot verify ./repo
+
+# Complete guarded workflow
+autopilot run \
+  ./repo \
+  --task "Add health endpoint"
+
+# Reproducible package
+autopilot package ./repo
+
+# Donor ingestion
+autopilot assimilate <git-url>
+
+And one command for the entire transaction:
+
+autopilot run ./repo \
+  --task "Implement requested change" \
+  --builder alpha \
+  --verifier beta \
+  --policy fail-closed \
+  --evidence ./evidence
+
+Return:
+
+BASELINE       PASS
+ANALYSIS       PASS
+CAPABILITIES   37
+BUILD          PASS
+STATIC         PASS
+TESTS          87/87
+SMOKE          PASS
+BEHAVIOR       PASS
+EVIDENCE       COMPLETE
+PACKAGE        PASS
+
+SHA256:
+c7e34...
+
+VERDICT:
+SHIP
+
+That is the rebuild.
+
+Mamdouh's pattern becomes the donor. platformula-autopilot becomes the generalized implementation: repo analyzer + capability compiler + multi-host skill/plugin/MCP emitter + α/β execution engine + Logic Lattice authorization + deterministic evidence/release pipeline.
+
+It is not another ChatGPT plugin.
+
+It is the plugin factory and verification control plane that manufactures plugins, Skills, MCP tools and bounded agent runtimes from existing software.

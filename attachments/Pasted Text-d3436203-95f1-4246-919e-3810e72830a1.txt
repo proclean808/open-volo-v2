@@ -1,0 +1,101 @@
+Understood.
+To map the Mamdouh pattern to the PlatFormula.ONE stack, we construct the customized .codex-plugin/plugin.json to act as the boundary contract. It forces the OpenAI/Codex host to interact strictly through the Capability IR and the Chain Lattice Fence node auth layer, enforcing capability negotiation and fail-closed degradation at the manifest level.
+Here is the customized Codex plugin manifest and the foundational Capability IR schema it relies upon.
+1. The Codex Plugin Manifest (.codex-plugin/plugin.json)
+This file tells the host model exactly what bounded permissions it holds, where the atomic Skills reside, and routes the tool execution through the stateless MCP adapter.
+{
+  "schema_version": "2026-08-01",
+  "name_for_model": "platformula_chainops",
+  "name_for_human": "PlatFormula.ONE ChainOps",
+  "description_for_model": "Deterministic multi-agent execution framework governed by the Chain Lattice Fence. You do not mutate state directly. You propose state changes via the Alpha Builder node. All actions are independently verified by the Beta node and must pass the Logic Lattice gate before execution. Fail-closed degradation is active: assume unlisted capabilities are UNAVAILABLE.",
+  "description_for_human": "Repository-to-agent compilation and deterministic execution pipeline.",
+  "auth": {
+    "type": "chain_lattice_fence_mtls",
+    "verification_strategy": "node_auth_layer"
+  },
+  "api": {
+    "type": "mcp_stateless",
+    "url": "../mcp/tools.json"
+  },
+  "capabilities_negotiation": {
+    "workspace_mutation": "BOUNDED",
+    "shell_execution": "BOUNDED",
+    "external_network": "UNSUPPORTED",
+    "verifier_isolation": "FULL"
+  },
+  "degradation_policy": "FAIL_CLOSED",
+  "skills_directory": "../skills",
+  "logo_url": "assets/logo-dark.svg",
+  "contact_email": "ops@platformula.one",
+  "legal_info_url": "https://platformula.one/legal"
+}
+
+2. The Capability IR Schema (schemas/capability.schema.json)
+The Codex plugin cannot function without the canonical data structure that defines what the agents are actually allowed to do. This schema validates every action extracted by the analyze_repo.py inspector before it is exposed to the Codex host.
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://platformula.one/schemas/capability.schema.json",
+  "title": "Capability IR",
+  "description": "Canonical intermediate representation of an authorized operational capability within the Chain Lattice Fence.",
+  "type": "object",
+  "required": ["id", "name", "operation_class", "authorization", "evidence_required"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique deterministic identifier for the capability."
+    },
+    "name": {
+      "type": "string"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "file": { "type": "string" },
+        "symbol": { "type": "string" }
+      },
+      "required": ["file"]
+    },
+    "inputs": {
+      "type": "object",
+      "description": "JSON schema defining required input parameters."
+    },
+    "outputs": {
+      "type": "object",
+      "description": "JSON schema defining expected outputs."
+    },
+    "operation_class": {
+      "type": "string",
+      "enum": ["READ", "WRITE", "EXECUTE", "NETWORK", "AUTH", "FINANCIAL", "DEVICE", "DESTRUCTIVE", "PRIVILEGED", "UNKNOWN"]
+    },
+    "side_effect": {
+      "type": "boolean",
+      "default": false
+    },
+    "risk": {
+      "type": "string",
+      "enum": ["SAFE", "MODERATE", "HIGH", "CRITICAL", "UNKNOWN"],
+      "default": "UNKNOWN"
+    },
+    "authorization": {
+      "type": "string",
+      "enum": ["SAFE", "APPROVAL_REQUIRED", "BLOCKED", "UNKNOWN"],
+      "default": "UNKNOWN"
+    },
+    "reversible": {
+      "type": "boolean",
+      "default": false
+    },
+    "evidence_required": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["TOOL_RESULT", "API_RESPONSE", "SHA256_MATCH", "TESTS_PASSED", "SMOKE_PASSED", "IDEMPOTENCY_CHECK"]
+      },
+      "minItems": 1
+    }
+  }
+}
+
+Next Execution Step
+With the boundary contract (plugin.json) and the source of truth (capability.schema.json) defined, the next requirement is the capability analyzer itself to scan the target repository and populate this schema.
+Awaiting the command to write the Python AST parsing logic for autopilot/analyze/repository.py.

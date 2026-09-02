@@ -1,0 +1,23 @@
+Yes, LibreChat provides a robust set of built-in (integrated) tools and capabilities that you can enable out of the box. These are primarily used within LibreChat's Agents feature, allowing the AI to autonomously decide when to use a tool to fulfill your request.
+Here are the integrated tools provided natively by LibreChat:
+1. Code Interpreter & Artifacts
+ * Code Execution: A built-in sandbox capability that allows agents to write and execute code in multiple languages (Python, JavaScript, TypeScript, C++, Go, Java, Rust, etc.) to solve math problems, analyze data, or manipulate uploaded files.
+ * Artifacts: Allows the agent to generate and render interactive UI elements, React components, HTML, and Mermaid diagrams directly in a separate display window.
+2. Search & Retrieval
+ * Web Search: Built-in support for multiple search engines so the AI can browse the live internet. This includes native integration for Google Custom Search, Tavily Search, and Traversaal.
+ * File Search (RAG): A built-in capability that allows you to upload documents (PDFs, text files, etc.) so the agent can perform semantic searches and Retrieval-Augmented Generation against your private data.
+ * Azure AI Search: An integrated tool for connecting agents to private enterprise Azure search indexes.
+3. Image Generation
+LibreChat has native integrations for several image generation models. If you provide the respective API keys, your agents can generate or edit images on demand:
+ * OpenAI DALL-E 3
+ * Google Gemini Image Tools
+ * Flux
+ * Stable Diffusion (Can be connected to a local/self-hosted Automatic1111 instance)
+4. Utilities & Computation
+ * Calculator: A basic, dependency-free built-in calculator for accurate math.
+ * Wolfram|Alpha: Integrated access to Wolfram's engine for complex mathematics, real-time data, and curated knowledge.
+ * OpenWeather: A built-in tool for fetching current, historical, and forecasted weather data.
+How to use them
+These built-in tools do not require you to write any code. You simply add your API keys to the .env configuration file (for tools that require them, like Google or OpenAI), and they become available in the Agent Builder. You can then toggle them on or off for specific AI agents.
+Beyond Built-in Tools:
+If the built-in tools aren't enough, LibreChat recently added native support for MCP (Model Context Protocol) and OpenAPI Actions. This means you can easily plug in custom internal tools, database lookups, or local scripts without having to modify LibreChat's source code.

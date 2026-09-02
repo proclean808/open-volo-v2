@@ -1,0 +1,8 @@
+name: verify
+mode: FULL
+mutate_target: false
+allow_builder: false
+allow_verifier: true
+allow_compile_out: true
+fail_closed: true
+description: β Verifier isolation. No merge authority.

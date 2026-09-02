@@ -1,0 +1,16 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "PlatFormula.ONE Autopilot",
+  "name_for_model": "platformula_autopilot",
+  "description_for_human": "Repository-to-agent compiler. Analyzes a repo, emits Capability IR, compiles Codex, ChatGPT, MCP, and Skill adapters.",
+  "description_for_model": "Call only tools listed in the OpenAPI document. Do not invent endpoints. Fail closed on UNKNOWN. Analyzer is read-only. \u03b1 Builder is locked.",
+  "auth": {
+    "type": "none"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "openapi/tools.openapi.json"
+  },
+  "contact_email": "lab@openvolo.local",
+  "legal_info_url": "https://openvolo.local/legal"
+}

@@ -1,0 +1,8 @@
+name: build
+mode: BOUNDED
+mutate_target: false
+allow_builder: true
+allow_verifier: false
+allow_compile_out: true
+fail_closed: true
+description: α Builder candidate workspaces only. Canonical tree is read-only.
