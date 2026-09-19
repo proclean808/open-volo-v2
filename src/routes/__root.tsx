@@ -4,7 +4,7 @@ import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { AppShell } from "@/components/lab/shell";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "OpenVolo";
+const APP_NAME = "PlatFormula.ONE";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -15,7 +15,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "OpenVolo lab console for PhoneCLAW agent nodes — Shizuku and Magisk execution layers.",
+          "Configurable venture manufacturing infrastructure that compiles founder goals, constraints, resources, and evidence into an adaptive execution stack.",
       },
       { name: "theme-color", content: "#09090b" },
     ],
