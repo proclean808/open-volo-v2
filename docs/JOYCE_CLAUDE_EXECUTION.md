@@ -26,7 +26,7 @@ Read this branch's AGENTS.md and applicable scoped instructions in full. Inspect
 
 ## The product interaction
 1. Founder opens the product and uses one explicit microphone/session control for Android microphone and playback permission.
-2. Joyce introduces herself by voice: "I'm Joyce. Tell me what you're building."
+2. The first audible line is exactly: "Hello, welcome to Platformula One." Do not render this sentence on screen. After the welcome, Joyce introduces herself briefly and invites the founder to speak.
 3. Founder speaks a free-form objective. Joyce extracts company identity, founder identity, problem, customer, stage, resources, constraints and intended outcome.
 4. Ask only for material missing information, one short spoken turn at a time. Do not walk through a fixed form or demand typing.
 5. Joyce summarizes the interpreted intent aloud. Founder can correct it by speaking; maintain versioned corrections.
@@ -36,7 +36,20 @@ Read this branch's AGENTS.md and applicable scoped instructions in full. Inspect
 9. Founder can say "stop," interrupt speech, resume a session, correct a fact or ask Joyce to perform an authorized action.
 10. On reopening, Joyce retrieves the saved company and continues; she must not restart onboarding unnecessarily.
 
-Keep the main surface sparse: microphone/session control, current listening/thinking/speaking/action status, interrupt/stop, and a compact result. Transcripts and structured profile are secondary, optional inspection surfaces. No long transcript wall, JSON dump or developer configuration screen in the normal flow. Keyboard input may exist as an accessibility fallback, never as the primary completion path. Do not introduce another persona.
+The default opening has no visible written greeting, chat bubbles, text fields, transcript, dashboard cards or explanatory copy. Convey listening, reasoning, speaking and action progress through a coherent restrained animated visual system. Provide an accessible session/interrupt control and a discreet bottom accessibility control. All icon controls need programmatic names and visible keyboard focus; absence of visible prose must never remove screen-reader semantics. The founder hears the experience from its beginning. Do not introduce another persona.
+
+Art direction: an immersive, premium, mobile-first entrance with depth, intentional negative space, a single sculptural voice presence, restrained luminous color, and animation driven by actual input/output levels and true runtime state. No random decorative telemetry. Avoid generic chatbot styling, bouncing typing dots, stock avatars and a wall of gradient cards. Use existing brand assets where present. Provide reduced-motion alternatives. Audio should feel immediate, intelligible, consistent and interruptible; do not bury speech beneath background music.
+
+The bottom accessibility menu exposes text equivalents/transcript, typed input, audio pause/mute and volume, reduced motion, contrast and screen-reader help. Persist user preferences and make them available before speech begins. A returning user's chosen text mode is respected. Accessibility is a functioning alternative interaction path, not an ornamental menu. Test keyboard operation, TalkBack, focus order, touch target size, contrast and speech/audio overlap. Do not claim legal compliance from a menu alone.
+
+Chrome may block audible playback on a first visit until a user gesture. Attempt playback only where allowed; handle play() rejection and suspended AudioContext. If blocked, use one obvious accessible session control whose tap starts the exact spoken welcome and permits microphone consent. No fake autoplay, browser-security bypass, silent failure or written replacement greeting. Test first visit and return visit on actual Android Chrome/PWA; record which required a gesture. Native/installed-app behavior must be verified separately.
+
+Primary sources for these implementation requirements:
+- https://developer.chrome.com/blog/autoplay/
+- https://www.chromium.org/audio-video/autoplay/
+- https://www.w3.org/WAI/WCAG21/Understanding/audio-control
+- https://www.w3.org/WAI/WCAG21/Understanding/audio-only-and-video-only-prerecorded
+- https://www.w3.org/TR/WCAG22/
 
 ## Model and audio integration
 Required reasoning model: gemini-4-argon. Verify this identifier and entitlement using current Google documentation and an authorized credential route. Record the actual provider-reported model, request ID and outcome. A model saying "I am Gemini 4" is not identity evidence.
@@ -98,7 +111,7 @@ Persist profiles, versions, sessions, evidence, configurations, work items and r
 Do not block repo implementation on restoring the second phone. Continue with available desktop/browser tests and report device-only gaps separately.
 
 ## Acceptance: evidence required
-- Spoken onboarding completes without typing: company profile, company-specific agent config, saved pitch and first work item exist.
+- Exact opening greeting is audible and absent from the default visual surface; the bottom accessibility menu offers a functional equivalent text path.\n- First-visit autoplay refusal, microphone permission, interrupt, TalkBack and reduced-motion paths are tested.\n- Spoken onboarding completes without typing: company profile, company-specific agent config, saved pitch and first work item exist.
 - Spoken correction changes the persisted profile; reopening retrieves the correction.
 - Actual Gemini 4 provider receipt is captured with secrets redacted.
 - Model outputs select tools; real tool results return to the model; Joyce speaks the verified outcome.
