@@ -167,7 +167,6 @@ export const useAutopilot = create<AutopilotState>((set, get) => ({
     }
     set({
       running: true,
-      error: null,
       tree: { ...donor.files },
       sourceName: donor.name,
       selectedSource: Object.keys(donor.files).sort()[0] ?? null,
@@ -203,3 +202,4 @@ export const useAutopilot = create<AutopilotState>((set, get) => ({
     }
   },
 }));
+

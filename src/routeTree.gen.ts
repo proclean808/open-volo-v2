@@ -12,9 +12,17 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ArchitectureRouteImport } from './routes/architecture'
 import { Route as AutopilotRouteImport } from './routes/autopilot'
+import { Route as BlueprintRouteImport } from './routes/blueprint'
+import { Route as CapitalRouteImport } from './routes/capital'
+import { Route as EvidenceRouteImport } from './routes/evidence'
+import { Route as ExecutionRouteImport } from './routes/execution'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as LogsRouteImport } from './routes/logs'
 import { Route as PhoneclawRouteImport } from './routes/phoneclaw'
+import { Route as RegistryRouteImport } from './routes/registry'
+import { Route as StackRouteImport } from './routes/stack'
 import { Route as NodesNodeIdRouteImport } from './routes/nodes.$nodeId'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -31,6 +39,31 @@ const AutopilotRoute = AutopilotRouteImport.update({
   path: '/autopilot',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlueprintRoute = BlueprintRouteImport.update({
+  id: '/blueprint',
+  path: '/blueprint',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CapitalRoute = CapitalRouteImport.update({
+  id: '/capital',
+  path: '/capital',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EvidenceRoute = EvidenceRouteImport.update({
+  id: '/evidence',
+  path: '/evidence',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExecutionRoute = ExecutionRouteImport.update({
+  id: '/execution',
+  path: '/execution',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LogsRoute = LogsRouteImport.update({
   id: '/logs',
   path: '/logs',
@@ -41,9 +74,24 @@ const PhoneclawRoute = PhoneclawRouteImport.update({
   path: '/phoneclaw',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegistryRoute = RegistryRouteImport.update({
+  id: '/registry',
+  path: '/registry',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StackRoute = StackRouteImport.update({
+  id: '/stack',
+  path: '/stack',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NodesNodeIdRoute = NodesNodeIdRouteImport.update({
   id: '/nodes/$nodeId',
   path: '/nodes/$nodeId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -51,26 +99,50 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/architecture': typeof ArchitectureRoute
   '/autopilot': typeof AutopilotRoute
+  '/blueprint': typeof BlueprintRoute
+  '/capital': typeof CapitalRoute
+  '/evidence': typeof EvidenceRoute
+  '/execution': typeof ExecutionRoute
+  '/login': typeof LoginRoute
   '/logs': typeof LogsRoute
   '/phoneclaw': typeof PhoneclawRoute
+  '/registry': typeof RegistryRoute
+  '/stack': typeof StackRoute
   '/nodes/$nodeId': typeof NodesNodeIdRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/architecture': typeof ArchitectureRoute
   '/autopilot': typeof AutopilotRoute
+  '/blueprint': typeof BlueprintRoute
+  '/capital': typeof CapitalRoute
+  '/evidence': typeof EvidenceRoute
+  '/execution': typeof ExecutionRoute
+  '/login': typeof LoginRoute
   '/logs': typeof LogsRoute
   '/phoneclaw': typeof PhoneclawRoute
+  '/registry': typeof RegistryRoute
+  '/stack': typeof StackRoute
   '/nodes/$nodeId': typeof NodesNodeIdRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/architecture': typeof ArchitectureRoute
   '/autopilot': typeof AutopilotRoute
+  '/blueprint': typeof BlueprintRoute
+  '/capital': typeof CapitalRoute
+  '/evidence': typeof EvidenceRoute
+  '/execution': typeof ExecutionRoute
+  '/login': typeof LoginRoute
   '/logs': typeof LogsRoute
   '/phoneclaw': typeof PhoneclawRoute
+  '/registry': typeof RegistryRoute
+  '/stack': typeof StackRoute
   '/nodes/$nodeId': typeof NodesNodeIdRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -78,34 +150,66 @@ export interface FileRouteTypes {
     | '/'
     | '/architecture'
     | '/autopilot'
+    | '/blueprint'
+    | '/capital'
+    | '/evidence'
+    | '/execution'
+    | '/login'
     | '/logs'
     | '/phoneclaw'
+    | '/registry'
+    | '/stack'
     | '/nodes/$nodeId'
+    | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/architecture'
     | '/autopilot'
+    | '/blueprint'
+    | '/capital'
+    | '/evidence'
+    | '/execution'
+    | '/login'
     | '/logs'
     | '/phoneclaw'
+    | '/registry'
+    | '/stack'
     | '/nodes/$nodeId'
+    | '/api/auth/$'
   id:
     | '__root__'
     | '/'
     | '/architecture'
     | '/autopilot'
+    | '/blueprint'
+    | '/capital'
+    | '/evidence'
+    | '/execution'
+    | '/login'
     | '/logs'
     | '/phoneclaw'
+    | '/registry'
+    | '/stack'
     | '/nodes/$nodeId'
+    | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ArchitectureRoute: typeof ArchitectureRoute
   AutopilotRoute: typeof AutopilotRoute
+  BlueprintRoute: typeof BlueprintRoute
+  CapitalRoute: typeof CapitalRoute
+  EvidenceRoute: typeof EvidenceRoute
+  ExecutionRoute: typeof ExecutionRoute
+  LoginRoute: typeof LoginRoute
   LogsRoute: typeof LogsRoute
   PhoneclawRoute: typeof PhoneclawRoute
+  RegistryRoute: typeof RegistryRoute
+  StackRoute: typeof StackRoute
   NodesNodeIdRoute: typeof NodesNodeIdRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -131,6 +235,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AutopilotRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blueprint': {
+      id: '/blueprint'
+      path: '/blueprint'
+      fullPath: '/blueprint'
+      preLoaderRoute: typeof BlueprintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/capital': {
+      id: '/capital'
+      path: '/capital'
+      fullPath: '/capital'
+      preLoaderRoute: typeof CapitalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/evidence': {
+      id: '/evidence'
+      path: '/evidence'
+      fullPath: '/evidence'
+      preLoaderRoute: typeof EvidenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/execution': {
+      id: '/execution'
+      path: '/execution'
+      fullPath: '/execution'
+      preLoaderRoute: typeof ExecutionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/logs': {
       id: '/logs'
       path: '/logs'
@@ -145,11 +284,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PhoneclawRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/registry': {
+      id: '/registry'
+      path: '/registry'
+      fullPath: '/registry'
+      preLoaderRoute: typeof RegistryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stack': {
+      id: '/stack'
+      path: '/stack'
+      fullPath: '/stack'
+      preLoaderRoute: typeof StackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/nodes/$nodeId': {
       id: '/nodes/$nodeId'
       path: '/nodes/$nodeId'
       fullPath: '/nodes/$nodeId'
       preLoaderRoute: typeof NodesNodeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -159,9 +319,17 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ArchitectureRoute: ArchitectureRoute,
   AutopilotRoute: AutopilotRoute,
+  BlueprintRoute: BlueprintRoute,
+  CapitalRoute: CapitalRoute,
+  EvidenceRoute: EvidenceRoute,
+  ExecutionRoute: ExecutionRoute,
+  LoginRoute: LoginRoute,
   LogsRoute: LogsRoute,
   PhoneclawRoute: PhoneclawRoute,
+  RegistryRoute: RegistryRoute,
+  StackRoute: StackRoute,
   NodesNodeIdRoute: NodesNodeIdRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

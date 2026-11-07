@@ -1,10 +1,15 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Outlet, Scripts, useRouterState } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { AppShell } from "@/components/lab/shell";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "PlatFormula.ONE";
+const APP_NAME = "PlatFormula.One";
+
+function ProductOutlet() {
+ const pathname = useRouterState({ select: state => state.location.pathname });
+ return pathname === "/" ? <Outlet /> : <AppShell><Outlet /></AppShell>;
+}
 
 export const Route = createRootRoute({
   head: () => ({
@@ -47,12 +52,11 @@ export const Route = createRootRoute({
       <body>
         <PreviewHostBridge />
         <AuthProvider>
-          <AppShell>
-            <Outlet />
-          </AppShell>
+          <ProductOutlet />
         </AuthProvider>
         <Scripts />
       </body>
     </html>
   ),
 });
+

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Check, Copy, Lock } from "lucide-react";
 import { DONORS } from "@/lib/autopilot/fixtures";
 import { FACTORY_FILES, FACTORY_TREE, LOCKED_MODULES } from "@/lib/autopilot/factory";
-import { STAGES, stagesFrom, useAutopilot } from "@/lib/autopilot/store";
+import { useAutopilot } from "@/lib/autopilot/store";
 import type { Approval, Capability, StageState } from "@/lib/autopilot/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,17 +35,18 @@ function stageTone(state: StageState): string {
 
 function Pipeline() {
   const map = useAutopilot((s) => s.map);
-  const states = stagesFrom(map);
+  const stages = ["analyzer", "ir", "classify", "compile", "builder", "verifier", "lattice", "package"] as const;
+  const states = Object.fromEntries(stages.map(id => [id, map && ["analyzer", "ir", "classify"].includes(id) ? "pass" : "pending"])) as Record<string, StageState>;
   return (
     <ol className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-      {STAGES.map((stage, i) => (
-        <li key={stage.id} className="rounded-lg bg-secondary px-3 py-3">
+      {stages.map((id, i) => (
+        <li key={id} className="rounded-lg bg-secondary px-3 py-3">
           <p className="font-mono text-xs tracking-wide text-subtle uppercase">
             {String(i + 1).padStart(2, "0")}
           </p>
-          <p className="mt-1 text-sm font-medium">{stage.label}</p>
-          <p className={cn("mt-0.5 font-mono text-xs tracking-wide uppercase", stageTone(states[stage.id]))}>
-            {states[stage.id]}
+          <p className="mt-1 text-sm font-medium">{id}</p>
+          <p className={cn("mt-0.5 font-mono text-xs tracking-wide uppercase", stageTone(states[id]))}>
+            {states[id]}
           </p>
         </li>
       ))}
@@ -144,15 +145,15 @@ function FilePane({
 }
 
 export function AutopilotWorkspace() {
-  const donorId = useAutopilot((s) => s.donorId);
-  const selectDonor = useAutopilot((s) => s.selectDonor);
+  const donorId = useAutopilot((s) => DONORS.find(d => d.name === s.sourceName)?.id ?? DONORS[0].id);
+  const selectDonor = useAutopilot((s) => s.loadSample);
   const analyze = useAutopilot((s) => s.analyze);
   const runGoldens = useAutopilot((s) => s.runGoldens);
   const running = useAutopilot((s) => s.running);
   const map = useAutopilot((s) => s.map);
-  const files = useAutopilot((s) => s.files);
-  const selectedFile = useAutopilot((s) => s.selectedFile);
-  const selectFile = useAutopilot((s) => s.selectFile);
+  const files = useAutopilot((s) => s.plugins);
+  const selectedFile = useAutopilot((s) => s.selectedPlugin);
+  const selectFile = useAutopilot((s) => s.setSelectedPlugin);
   const receipt = useAutopilot((s) => s.receipt);
   const golden = useAutopilot((s) => s.golden);
   const error = useAutopilot((s) => s.error);
@@ -461,3 +462,4 @@ VERDICT            ${receipt.verdict}`}
     </div>
   );
 }
+

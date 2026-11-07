@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CommandCenter } from "@/components/venture/workspace";
+import { JoyceSession } from "@/components/venture/joyce-session";
 
-export const Route = createFileRoute("/")({ component: CommandCenter });
+export const Route = createFileRoute("/")({ component: JoyceSession });
+

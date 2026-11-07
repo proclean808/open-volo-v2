@@ -1,6 +1,6 @@
 # EXECUTE: Joyce — AI-native PlatFormula.One
 Date: 2026-11-07, America/Los_Angeles
-Deliverable status: implementation handoff; runtime not implemented by this document.
+Deliverable status: implementation handoff with an initial implementation on build/joyce-voice-agent. See docs/JOYCE_IMPLEMENTATION_STATUS.md for tested scope and remaining blockers.
 
 ## Assignment
 Implement Joyce inside the existing PlatFormula.One founder product. Joyce is the conversational operating agent: she hears founder intent, reasons, retrieves company context, executes authorized tools, saves outcomes, and speaks the result. Build the working product, not a design-only response. The user explicitly authorized this handoff to Claude.
@@ -26,7 +26,7 @@ Read this branch's AGENTS.md and applicable scoped instructions in full. Inspect
 
 ## The product interaction
 1. Founder opens the product and uses one explicit microphone/session control for Android microphone and playback permission.
-2. The first audible line is exactly: "Hello, welcome to Platformula One." Do not render this sentence on screen. After the welcome, Joyce introduces herself briefly and invites the founder to speak.
+2. The first audible line is exactly: "Welcome to PlatFormula One, a B2B AI-Native Startup Accelerator Program and Voice Driven Venture Vibe Studio" Do not render this sentence on screen. After the welcome, Joyce introduces herself briefly and invites the founder to speak.
 3. Founder speaks a free-form objective. Joyce extracts company identity, founder identity, problem, customer, stage, resources, constraints and intended outcome.
 4. Ask only for material missing information, one short spoken turn at a time. Do not walk through a fixed form or demand typing.
 5. Joyce summarizes the interpreted intent aloud. Founder can correct it by speaking; maintain versioned corrections.
@@ -128,3 +128,4 @@ Do not block repo implementation on restoring the second phone. Continue with av
 
 ## Handoff completion rule
 This document is a plan, not evidence that Joyce is implemented or that Gemini 4 access works. Claude must finish the implementation and verified product loop, or return the exact tested entitlement/connectivity blocker while preserving completed work.
+
