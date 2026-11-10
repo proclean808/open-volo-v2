@@ -20,6 +20,7 @@ const NAV = [
   { to: "/phoneclaw", label: "PhoneCLAW" },
   { to: "/autopilot", label: "Autopilot" },
   { to: "/foundry", label: "Foundry" },
+  { to: "/lava-flow", label: "Lava Flow" },
   { to: "/logs", label: "Journal" },
 ] as const;
 
